@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShelfSaver · Compare Textbook Prices</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#2f7fc8;--blue-d:#1d5f9e;--navy:#123a5c;--tab:#1b4f78;--orange:#f47b20;--orange-d:#d9650f;--green:#2fae74;--ink:#1f2a37;--muted:#5d6b7a;--line:#dde3ea;--bg:#f4f7fa}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}
+a{color:inherit}
+/* top bar */
+.top{background:#fff;border-bottom:1px solid var(--line)}
+.top .in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:28px;padding:14px 20px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:24px;letter-spacing:-.02em;text-decoration:none}
+.logo em{font-style:normal;color:var(--blue)}
+.top nav{display:flex;gap:26px;flex:1}
+.top nav a{text-decoration:none;color:var(--navy);font-size:15px}
+.top nav a:hover{color:var(--blue)}
+.backlink{font-size:14px;font-weight:600;text-decoration:none;color:var(--navy);border-left:1px solid var(--line);padding-left:24px;white-space:nowrap}
+/* hero */
+.hero{background:var(--blue);background-image:
+ repeating-radial-gradient(ellipse at 20% 30%,rgba(255,255,255,.05) 0 6px,transparent 6px 22px),
+ repeating-linear-gradient(170deg,rgba(0,0,0,.05) 0 3px,transparent 3px 14px),
+ linear-gradient(180deg,#3488d1,#2a74b8);padding:56px 20px 70px;color:#fff;position:relative}
+.hero h1{text-align:center;font-size:clamp(22px,3vw,32px);margin:0 0 36px;font-weight:800}
+.box{max-width:980px;margin:0 auto}
+.tabs{display:flex}
+.tabs button{font:500 18px Inter,system-ui,sans-serif;color:#fff;background:var(--tab);border:0;border-right:1px solid rgba(255,255,255,.15);padding:16px 26px;cursor:pointer}
+.tabs button.on{background:var(--navy)}
+.tabs button:hover{background:#163f61}
+.search{background:#fff;border-radius:0 4px 4px 4px;padding:22px;display:flex;box-shadow:0 6px 18px rgba(0,0,0,.15)}
+.search input{flex:1;font:400 19px Inter,system-ui,sans-serif;padding:14px 20px;border:1px solid #c9d2db;border-right:0;border-radius:4px 0 0 4px;outline:none}
+.search input:focus{border-color:var(--blue)}
+.search button{font:700 21px Inter,system-ui,sans-serif;background:var(--orange);color:#fff;border:0;border-radius:0 6px 6px 0;padding:0 46px;cursor:pointer;display:flex;align-items:center;gap:8px}
+.search button:hover{background:var(--orange-d)}
+.stores{display:flex;justify-content:space-around;flex-wrap:wrap;gap:14px;margin-top:30px;font-weight:800;font-size:19px;opacity:.95}
+.stores span:last-child{font-weight:400;font-size:14px;align-self:center}
+.hint{text-align:center;margin-top:18px;font-size:14px;opacity:.9}
+.hint button{background:none;border:0;color:#fff;text-decoration:underline;cursor:pointer;font:inherit;padding:0 4px}
+/* results */
+main{max-width:1180px;margin:0 auto;padding:30px 20px 10px}
+#results:empty{display:none}
+.book{background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:24px;overflow:hidden}
+.bhead{display:flex;gap:18px;padding:20px 22px;border-bottom:1px solid var(--line);align-items:center}
+.cover{width:62px;height:82px;border-radius:4px;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:22px}
+.bhead h2{margin:0 0 4px;font-size:20px}
+.bhead p{margin:0;color:var(--muted);font-size:14px}
+.save{margin-left:auto;text-align:right;flex:none}
+.save b{display:block;font-size:26px;color:var(--green)}
+.save small{color:var(--muted);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:10px 22px;background:#fafbfc}
+td{padding:12px 22px;border-top:1px solid var(--line)}
+tr.best td{background:#eefaf3}
+.tag{display:inline-block;background:var(--green);color:#fff;font-size:11px;font-weight:700;border-radius:3px;padding:2px 6px;margin-left:8px;vertical-align:middle}
+.price{font-weight:800;font-size:17px}
+.go{display:inline-block;background:var(--orange);color:#fff;text-decoration:none;font-weight:700;font-size:13px;padding:7px 14px;border-radius:4px}
+.go:hover{background:var(--orange-d)}
+.go.muted{background:#8a96a3}
+.track{background:none;border:1px solid var(--blue);color:var(--blue);font:600 13px Inter,system-ui,sans-serif;border-radius:4px;padding:6px 10px;cursor:pointer;margin-left:6px}
+.empty{background:#fff;border:1px solid var(--line);border-radius:10px;padding:24px}
+.empty h2{margin:0 0 8px;font-size:20px}
+.empty .links{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.demo{font-size:12px;color:var(--muted);margin:-12px 0 24px}
+/* tracker */
+.tracker{background:#fff;text-align:center;padding:46px 20px 56px;margin-top:20px}
+.tracker .t{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap}
+.badge{width:64px;height:64px;border-radius:50%;background:var(--green);color:#fff;font-size:24px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px #fff,0 0 0 6px var(--green)}
+.tracker h2{font-size:clamp(26px,4vw,44px);color:var(--blue);margin:0;font-weight:500;letter-spacing:.01em}
+.tracker p{margin:6px 0 22px;font-size:17px}
+.btn{background:var(--orange);color:#fff;border:0;font:500 18px Inter,system-ui,sans-serif;padding:13px 28px;cursor:pointer}
+.btn:hover{background:var(--orange-d)}
+#watch{max-width:640px;margin:24px auto 0;text-align:left}
+#watch li{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;border:1px solid var(--line);border-radius:6px;margin-bottom:8px;list-style:none}
+#watch ul{padding:0;margin:0}
+#watch .drop{color:var(--green);font-weight:700}
+#watch button{background:none;border:0;color:var(--muted);cursor:pointer}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
+@media (max-width:760px){.top nav{display:none}.search{flex-direction:column;gap:10px}.search input{border-right:1px solid #c9d2db;border-radius:4px}.search button{border-radius:6px;padding:12px}.tabs button{padding:12px 14px;font-size:15px}.bhead{flex-wrap:wrap}.save{margin-left:0;text-align:left}th:nth-child(3),td:nth-child(3){display:none}td,th{padding:10px 12px}}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="in">
+ <a class="logo" href="./"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path fill="#1f2a37" d="M4 4h6a3 3 0 0 1 2 1 3 3 0 0 1 2-1h6v15h-6a2 2 0 0 0-2 2 2 2 0 0 0-2-2H4z"/><path fill="#f47b20" d="M12 7v12M7 9h3M7 12h3M14 9h3M14 12h3" stroke="#fff" stroke-width="1.4"/></svg><span>shelf<em>saver</em></span></a>
+ <nav>
+  <a href="#" data-tab="buy">Buy Textbooks</a>
+  <a href="#" data-tab="rent">Rent Textbooks</a>
+  <a href="#" data-tab="sell">Sell Textbooks</a>
+  <a href="#tracker">Price Tracker</a>
+ </nav>
+ <a class="backlink" href="/">← Back to presentation</a>
+</div></header>
+
+<section class="hero">
+ <h1>Compare Textbook Prices and Save up to 90%</h1>
+ <div class="box">
+  <div class="tabs" role="tablist">
+   <button class="on" data-tab="buy">Buy Textbooks</button>
+   <button data-tab="rent">Rent Textbooks</button>
+   <button data-tab="sell">Sell Textbooks</button>
+  </div>
+  <form class="search" id="f">
+   <input id="q" placeholder="Enter ISBN, Title or Author's Name" autocomplete="off" aria-label="Search textbooks">
+   <button type="submit"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6" fill="none" stroke="#fff" stroke-width="3"/><path d="M15 15l6 6" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>Search</button>
+  </form>
+  <div class="hint">Try: <button data-try="Campbell Biology">Campbell Biology</button><button data-try="Calculus">Calculus</button><button data-try="Mankiw">Mankiw</button><button data-try="Psychology">Psychology</button></div>
+  <div class="stores"><span>Campus Bookstore</span><span>Amazon</span><span>Chegg</span><span>AbeBooks</span><span>eBay</span><span>ThriftBooks</span><span>and more...</span></div>
+ </div>
+</section>
+
+<main><div id="results"></div></main>
+
+<section class="tracker" id="tracker">
+ <div class="t"><div class="badge">$$</div><h2>TEXTBOOK PRICE TRACKER</h2></div>
+ <p>Save books you need and see when the best price drops below your target.</p>
+ <button class="btn" id="learn">Learn More</button>
+ <div id="watch"></div>
+</section>
+
+<footer>ShelfSaver · BMIS 235 Final Project · Prices shown are demo data for the presentation; "Check price" links open each store's real search.</footer>
+
+<script>
+// Demo catalog. Prices are sample data to show how the comparison works.
+const BOOKS=[
+ {t:"Campbell Biology",a:"Urry, Cain, Wasserman et al.",e:"12th edition",list:299.99,c:"#2f7fc8"},
+ {t:"Calculus: Early Transcendentals",a:"James Stewart",e:"9th edition",list:274.95,c:"#b8532f"},
+ {t:"Principles of Economics",a:"N. Gregory Mankiw",e:"9th edition",list:309.95,c:"#2fae74"},
+ {t:"Psychology",a:"David G. Myers & C. Nathan DeWall",e:"13th edition",list:189.99,c:"#7a4fb8"},
+ {t:"Chemistry: The Central Science",a:"Brown, LeMay, Bursten et al.",e:"15th edition",list:279.99,c:"#d9650f"},
+ {t:"Financial Accounting",a:"Weygandt, Kimmel, Kieso",e:"12th edition",list:249.95,c:"#123a5c"},
+ {t:"Essentials of Marketing",a:"Perreault, Cannon, McCarthy",e:"17th edition",list:219.99,c:"#c23b6c"},
+ {t:"Management Information Systems",a:"Kenneth C. Laudon & Jane P. Laudon",e:"17th edition",list:239.99,c:"#3c8c8c"},
+ {t:"Introduction to Statistics",a:"Neil A. Weiss",e:"10th edition",list:199.99,c:"#5b6b2f"},
+ {t:"The Norton Anthology of American Literature",a:"Robert S. Levine (ed.)",e:"10th edition",list:89.95,c:"#8c3c3c"}
+];
+// [store, buy multiplier, rent multiplier (semester), sell buyback multiplier, condition, shipping]
+const STORES=[
+ ["Campus Bookstore",1.00,0.62,0.22,"New",0],
+ ["Amazon",0.82,0.38,0.30,"New",0],
+ ["Chegg",0.79,0.31,0.27,"Used – Good",4.99],
+ ["AbeBooks",0.46,null,null,"Used – Very Good",3.99],
+ ["eBay",0.41,null,0.35,"Used – Acceptable",5.49],
+ ["ThriftBooks",0.52,null,null,"Used – Good",0],
+ ["VitalSource",0.58,0.27,null,"eTextbook",0]
+];
+const LINKS={
+ "Amazon":q=>"https://www.amazon.com/s?k="+q,
+ "Chegg":q=>"https://www.chegg.com/search/"+q,
+ "AbeBooks":q=>"https://www.abebooks.com/servlet/SearchResults?kn="+q,
+ "eBay":q=>"https://www.ebay.com/sch/i.html?_nkw="+q+"+textbook",
+ "ThriftBooks":q=>"https://www.thriftbooks.com/browse/?b.search="+q,
+ "VitalSource":q=>"https://www.vitalsource.com/search?q="+q
+};
+let mode="buy";
+const $=s=>document.querySelector(s);
+const money=n=>"$"+n.toFixed(2);
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hash=s=>[...s].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7);
+
+function offers(b){
+ const out=[];
+ STORES.forEach(([name,buy,rent,sell,cond,ship])=>{
+  const m={buy,rent,sell}[mode];if(m==null)return;
+  const wiggle=1+((hash(b.t+name+mode)%9)-4)/100; // small per-book variation
+  const price=Math.round(b.list*m*wiggle*100)/100;
+  const s=mode==="sell"?0:ship;
+  out.push({name,cond:mode==="rent"?(name==="VitalSource"?"eTextbook · 180 days":"Rental · 1 semester"):mode==="sell"?"Buyback offer":cond,price,ship:s,total:Math.round((price+s)*100)/100});
+ });
+ out.sort((x,y)=>mode==="sell"?y.total-x.total:x.total-y.total);
+ return out;
+}
+
+function render(q){
+ const r=$("#results");
+ const query=q.trim();
+ if(!query){r.innerHTML="";return}
+ const words=query.toLowerCase().split(/\s+/);
+ const hits=BOOKS.filter(b=>words.every(w=>(b.t+" "+b.a).toLowerCase().includes(w)));
+ const enc=encodeURIComponent(query);
+ if(!hits.length){
+  r.innerHTML=`<div class="empty"><h2>"${esc(query)}" isn't in the demo catalog</h2>
+   <p>You can still compare live prices: open each store's search for this ${/^[\d-]{10,17}$/.test(query)?"ISBN":"title"}.</p>
+   <div class="links">${Object.entries(LINKS).map(([n,f])=>`<a class="go" target="_blank" rel="noopener" href="${f(enc)}">${n} →</a>`).join("")}</div></div>`;
+  return;
+ }
+ const verb={buy:"Buy",rent:"Rent",sell:"Sell"}[mode];
+ r.innerHTML=hits.map(b=>{
+  const os=offers(b),best=os[0],campus=os.find(o=>o.name==="Campus Bookstore");
+  const be=encodeURIComponent(b.t+" "+b.e);
+  let summary="";
+  if(mode==="sell") summary=`<b>${money(best.total)}</b><small>best buyback (${best.name})</small>`;
+  else if(campus&&campus!==best) summary=`<b>Save ${money(campus.total-best.total)}</b><small>vs. campus bookstore (${Math.round((1-best.total/campus.total)*100)}% off)</small>`;
+  else summary=`<b>${money(best.total)}</b><small>lowest price</small>`;
+  return `<article class="book">
+   <div class="bhead"><div class="cover" style="background:${b.c}">${esc(b.t[0])}</div>
+    <div><h2>${esc(b.t)}</h2><p>${esc(b.a)} · ${esc(b.e)}</p></div>
+    <div class="save">${summary}</div></div>
+   <table><thead><tr><th>Store</th><th>${mode==="sell"?"Offer type":"Condition"}</th><th>${mode==="sell"?"":"Shipping"}</th><th>${mode==="sell"?"You get":"Total"}</th><th></th></tr></thead><tbody>
+   ${os.map((o,i)=>`<tr class="${i===0?"best":""}"><td><b>${o.name}</b>${i===0?`<span class="tag">${mode==="sell"?"HIGHEST":"CHEAPEST"}</span>`:""}</td>
+     <td>${o.cond}</td><td>${mode==="sell"?"":o.ship?money(o.ship):"Free"}</td><td class="price">${money(o.total)}</td>
+     <td style="text-align:right">${LINKS[o.name]?`<a class="go" target="_blank" rel="noopener" href="${LINKS[o.name](be)}">Check price</a>`:`<span class="go muted">In store</span>`}${mode!=="sell"&&i===0?`<button class="track" data-t="${esc(b.t)}" data-p="${o.total}">Track</button>`:""}</td></tr>`).join("")}
+   </tbody></table></article>`;
+ }).join("")+`<p class="demo">Prices are demo data for the presentation. Use "Check price" to see each store's current live listing. ${verb} prices are sorted ${mode==="sell"?"highest":"lowest"} first.</p>`;
+}
+
+function setMode(m){mode=m;document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===m));
+ $("#q").placeholder=m==="sell"?"Enter the ISBN or title of a book you want to sell":"Enter ISBN, Title or Author's Name";render($("#q").value)}
+document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",e=>{e.preventDefault();setMode(b.dataset.tab);window.scrollTo({top:0,behavior:"smooth"})}));
+$("#f").addEventListener("submit",e=>{e.preventDefault();render($("#q").value)});
+document.querySelectorAll("[data-try]").forEach(b=>b.addEventListener("click",()=>{$("#q").value=b.dataset.try;render(b.dataset.try)}));
+
+// Price tracker (saved in this browser)
+const KEY="shelfsaver-watch";
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}};
+const save=l=>localStorage.setItem(KEY,JSON.stringify(l));
+function drawWatch(){
+ const l=load(),w=$("#watch");
+ if(!l.length){w.innerHTML=w.dataset.open?`<p style="text-align:center;color:var(--muted)">Search for a book and press <b>Track</b> on the cheapest offer. You'll set a target price, and we'll flag it here when the best price drops below it.</p>`:"";return}
+ w.innerHTML="<ul>"+l.map((x,i)=>{
+  const b=BOOKS.find(b=>b.t===x.t),prev=mode;mode="buy";const now=b?offers(b)[0].total:x.p;mode=prev;
+  return `<li><span><b>${esc(x.t)}</b><br><small>Target ${money(x.target)} · Best now ${money(now)}</small></span>
+   <span>${now<=x.target?`<span class="drop">✓ Below target!</span>`:`<small>Watching…</small>`} <button data-rm="${i}" title="Remove">✕</button></span></li>`}).join("")+"</ul>";
+ w.querySelectorAll("[data-rm]").forEach(b=>b.addEventListener("click",()=>{const l=load();l.splice(+b.dataset.rm,1);save(l);drawWatch()}));
+}
+$("#results").addEventListener("click",e=>{
+ const b=e.target.closest(".track");if(!b)return;
+ const cur=+b.dataset.p,t=prompt(`Track "${b.dataset.t}"\nBest price now: ${money(cur)}\n\nAlert me when the price is at or below:`,(cur*0.9).toFixed(2));
+ if(t===null)return;const target=parseFloat(t);if(!(target>0))return;
+ const l=load().filter(x=>x.t!==b.dataset.t);l.push({t:b.dataset.t,target,p:cur});save(l);
+ $("#watch").dataset.open=1;drawWatch();$("#tracker").scrollIntoView({behavior:"smooth"});
+});
+$("#learn").addEventListener("click",()=>{$("#watch").dataset.open=1;drawWatch()});
+drawWatch();
+</script>
+</body>
+</html>
